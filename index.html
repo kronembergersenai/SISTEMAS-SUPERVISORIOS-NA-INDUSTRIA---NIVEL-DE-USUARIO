@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard: Sistemas Supervisórios - Kit Didático</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#0ea5a3; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+      --radius:12px; --gap:16px; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:linear-gradient(180deg,var(--bg),#081023 140%);
+      color:#e6eef6; min-height:100vh; -webkit-font-smoothing:antialiased;
+    }
+
+    /* Top nav */
+    header{
+      position:sticky; top:0; z-index:40; backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(3,7,18,0.6), rgba(3,7,18,0.35));
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .nav{
+      display:flex; align-items:center; gap:12px; padding:10px 20px; max-width:1200px; margin:0 auto;
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:700}
+    .brand .logo{
+      width:42px; height:42px; border-radius:8px; background:linear-gradient(135deg,var(--accent),#06b6d4);
+      display:flex; align-items:center; justify-content:center; color:#021; font-weight:800;
+    }
+    nav[aria-label="main"]{margin-left:auto}
+    nav ul{display:flex; gap:8px; list-style:none; margin:0; padding:0}
+    nav a{
+      color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px; display:inline-block;
+    }
+    nav a[aria-current="page"], nav a:hover{ color: white; background: var(--glass) }
+
+    /* Layout */
+    .container{max-width:1200px; margin:20px auto; padding:0 20px; display:grid; grid-template-columns: 1fr 360px; gap:20px; align-items:start;}
+    .fullwidth{grid-column:1/-1}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius); padding:16px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    h1,h2,h3{margin:0 0 8px 0}
+    p{color:var(--muted); margin:0 0 12px 0; line-height:1.45}
+
+    /* Role access widget */
+    .roles{display:flex; gap:8px; flex-wrap:wrap}
+    .role-btn{background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--muted)}
+    .role-btn.active{background:linear-gradient(90deg,var(--accent),#06b6d4); color:#021; border:none}
+
+    /* permission list */
+    .perm-list{margin-top:12px}
+    .perm-item{display:flex; justify-content:space-between; padding:10px; border-radius:8px; background:rgba(255,255,255,0.01); margin-bottom:8px}
+    .perm-allow{font-weight:700; color:var(--accent)}
+
+    /* architecture diagram (informational) */
+    .arch{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    .device{
+      border-radius:10px; padding:12px; background:rgba(255,255,255,0.02); text-align:center
+    }
+    .badge{display:inline-block; padding:6px 8px; border-radius:999px; background:rgba(255,255,255,0.03); color:var(--muted); font-size:13px}
+
+    /* scenarios list */
+    .scenario{display:flex; gap:12px; align-items:flex-start}
+    .scenario .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--accent)}
+
+    /* accessible table */
+    table{width:100%; border-collapse:collapse; font-size:14px; color:var(--muted)}
+    th,td{padding:8px 10px; text-align:left; border-bottom:1px dashed rgba(255,255,255,0.02)}
+    th{color:#cfeff0; font-weight:600}
+
+    /* footer */
+    footer{grid-column:1/-1; text-align:center; color:var(--muted); padding:18px 10px}
+    /* small screens */
+    @media(max-width:980px){
+      .container{grid-template-columns:1fr; padding-bottom:60px}
+      .arch{grid-template-columns:1fr}
+    }
+    /* focus */
+    [tabindex]:focus, button:focus, a:focus {outline:3px solid rgba(14,165,163,0.18); outline-offset:2px}
+  </style>
+</head>
+<body>
+  <header role="banner" aria-label="Cabeçalho do dashboard">
+    <div class="nav" role="navigation" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">SD</div>
+        <div>
+          <div style="font-size:15px">Supervisório / IHM Nivel Usuários</div>
+          <div style="font-size:12px;color:var(--muted)">Proposta Usuário Logado</div>
+        </div>
+      </div>
+
+      <nav aria-label="main">
+        <ul>
+          <li><a href="#overview" aria-current="page">Visão Geral</a></li>
+          <li><a href="#arquitetura">Arquitetura</a></li>
+          <li><a href="#acessos">Níveis de Acesso</a></li>
+          <li><a href="#exemplos">Exemplos Práticos</a></li>
+          <li><a href="#recursos">Recursos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="maincontent">
+    <!-- Left column: main content -->
+    <section class="card fullwidth" id="overview" tabindex="0" aria-labelledby="ovTitle">
+      <h1 id="ovTitle">Proposta para controle de acesso - Usuários</h1>
+      <p><strong>Objetivo:</strong> explicar o conceito de sistemas supervisórios (SCADA/IHM), suas funções, benefícios e o impacto operacional — com ênfase em <em>níveis de acesso</em> e exemplos práticos para ambientes industriais. Público: profissionais e alunos técnicos.</p>
+
+      <h2 style="margin-top:12px">Resumo do conteúdo</h2>
+      <ul style="color:var(--muted); margin:8px 0 12px 18px">
+        <li>O que é um sistema supervisório e qual a diferença entre SCADA, IHM e CLP.</li>
+        <li>Arquitetura exemplo usando CLP Siemens S7-1215, IHM KTP700 Basic e supervisão Elipse E3.</li>
+        <li>Modelos de acesso (Operador, Supervisor, Engenheiro, Administrador) com permissões e responsabilidades.</li>
+        <li>Exemplos práticos de telas e fluxos de operação.</li>
+      </ul>
+
+      <h2 style="margin-top:8px">Relacionamento com o Projeto Integrador</h2>
+      <p>Este dashboard serve como protótipo didático para apresentação de relatório, banner e pitch — contemplando itens do guia de Projetos Integradores (relatório, protótipo, pitch e banner) e a Situação de Aprendizagem EP-190 descrita no guia. :contentReference[oaicite:1]{index=1}</p>
+    </section>
+
+    <section class="card" id="arquitetura" tabindex="0" aria-labelledby="archTitle">
+      <h2 id="archTitle">Arquitetura — visão simplificada</h2>
+      <div class="arch" role="group" aria-label="Componentes da arquitetura">
+        <div class="device" aria-hidden="false">
+          <div class="badge">CLP</div>
+          <h3>Siemens S7-1215</h3>
+          <p class="muted" style="color:var(--muted)">Controlador lógico programável responsável por I/O e lógica local.</p>
+          <p style="font-size:13px;color:var(--muted)">Exemplos de dados: entradas digitais, saídas digitais, variáveis analógicas.</p>
+        </div>
+
+        <div class="device">
+          <div class="badge">IHM</div>
+          <h3>KTP700 Basic</h3>
+          <p style="color:var(--muted)">Interface local para operador — telas de comando, alarms, logs rápidos.</p>
+        </div>
+
+        <div class="device">
+          <div class="badge">Supervisão</div>
+          <h3>Elipse E3</h3>
+          <p style="color:var(--muted)">SCADA/Servidor de supervisão: historização, alarmes, relatórios, acessos remotos.</p>
+        </div>
+
+        <div class="device">
+          <div class="badge">Rede & Nuvem</div>
+          <h3>Gateway / Wireless</h3>
+          <p style="color:var(--muted)">Comunicação sem fio para remotas ou telemetria (HTTPS/MQTT apenas informacional no kit).</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:12px">Como os componentes interagem (resumo)</h3>
+      <p style="color:var(--muted)">O CLP executa a lógica em tempo real; a IHM apresenta controles locais; o Elipse E3 agrega dados, executa regras de alarmes, gera relatórios e aplica políticas de acesso. A separação de responsabilidades é chave para segurança operacional e disponibilidade.</p>
+    </section>
+
+    <section class="card" id="acessos" tabindex="0" aria-labelledby="accTitle">
+      <h2 id="accTitle">Níveis de Acesso (interativo)</h2>
+      <p>Selecione um papel para ver permissões típicas dentro de um sistema supervisório didático.</p>
+
+      <div class="roles" role="tablist" aria-label="Seleção de perfis" id="roleList">
+        <button class="role-btn active" data-role="operador" role="tab" aria-selected="true">Operador</button>
+        <button class="role-btn" data-role="supervisor" role="tab" aria-selected="false">Supervisor</button>
+        <button class="role-btn" data-role="engenheiro" role="tab" aria-selected="false">Engenheiro</button>
+        <button class="role-btn" data-role="admin" role="tab" aria-selected="false">Administrador</button>
+      </div>
+
+      <div class="perm-list" id="permList" aria-live="polite" style="margin-top:12px">
+        <!-- preenchido por JS -->
+      </div>
+
+      <h3 style="margin-top:10px">Notas sobre segurança</h3>
+      <p style="color:var(--muted)">Separar contas, usar níveis de privilegio mínimos (least privilege), registros de auditoria e senhas/PKI são práticas essenciais. O Elipse E3 e o CLP devem ter canais e políticas de rede separados para evitar escopo de ataque.</p>
+    </section>
+
+    <section class="card fullwidth" id="exemplos" tabindex="0" aria-labelledby="exTitle">
+      <h2 id="exTitle">Exemplos práticos & casos de uso</h2>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="card" style="padding:12px">
+          <h3>1) Troca de turno (Operador)</h3>
+          <p style="color:var(--muted)">Resumo das tags críticos, alarms ativos, ações disponíveis (ack alarms, start/stop máquina, checklist pré-operação).</p>
+          <ul style="color:var(--muted)">
+            <li>Checklist pre-op</li>
+            <li>Reset de alarmes locais (quando permitido)</li>
+            <li>Solicitar intervenção do supervisor</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h3>2) Ajuste de parâmetros (Engenheiro)</h3>
+          <p style="color:var(--muted)">Mudanças de tuning/processo com logs e aprovação do supervisor. Limites e blindagem para evitar alteração acidental.</p>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h3>3) Auditoria e relatório (Administrador)</h3>
+          <p style="color:var(--muted)">Exportar históricos, revisar logs de usuários, configurar backups e políticas de retenção de dados.</p>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <h3>4) Intervenção remota (Supervisor)</h3>
+          <p style="color:var(--muted)">Visualizar dash de KPIs, autorizar ações críticas mediante confirmação com autenticação de dois fatores (conceito apresentado).</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:12px">Tabela de variáveis exemplo (didático)</h3>
+      <div style="overflow:auto; margin-top:8px">
+        <table aria-label="Tabela de variáveis">
+          <thead>
+            <tr><th>Tag</th><th>Descrição</th><th>Tipo</th><th>Exemplo de valor</th></tr>
+          </thead>
+          <tbody id="tagTable">
+            <tr><td>MV_Temp_001</td><td>Temperatura forno 1</td><td>Analog/Real</td><td>183.2 °C</td></tr>
+            <tr><td>DI_Start_001</td><td>Start máquina principal</td><td>Digital</td><td>0</td></tr>
+            <tr><td>AI_Press_002</td><td>Pressão hidráulica</td><td>Analog/Real</td><td>6.2 bar</td></tr>
+            <tr><td>ALM_Level_H</td><td>Alarme nível alto</td><td>Evento</td><td>Ativo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Right column (sidebar) -->
+    <aside>
+      <div class="card" aria-labelledby="kitTitle" tabindex="0">
+        <h2 id="kitTitle">Recursos do kit</h2>
+        <p style="color:var(--muted)"><strong>CLP:</strong> Siemens S7-1215 (ex.: S7-1215D). <br><strong>IHM:</strong> KTP700 Basic. <br><strong>Supervisão:</strong> Elipse E3.</p>
+        <p style="color:var(--muted)">Use essas referências para compor relatório técnico e bloco de integração nas entregas do Projeto Integrador.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px" aria-labelledby="funcTitle" tabindex="0">
+        <h3 id="funcTitle">Funcionalidades esperadas</h3>
+        <ul style="color:var(--muted); margin:8px 0 0 16px">
+          <li>Visualização de KPIs e alarmes em tempo real (didático).</li>
+          <li>Representação gráfica da arquitetura de comunicação.</li>
+          <li>Widget interativo de níveis de acesso (explicativo, sem alterar CLP).</li>
+          <li>Lista de tags e descrição para facilitar relatório/protótipo.</li>
+          <li>Checklist de apresentação para o PI (relatório/pitch/banner).</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:12px" aria-labelledby="checkTitle" tabindex="0">
+        <h3 id="checkTitle">Checklist EP-190 (sugestão)</h3>
+        <ol style="color:var(--muted); margin:8px 0 0 16px">
+          <li>Definir fundamentos técnicos e competências.</li>
+          <li>Mapear funcionalidades do kit (CLP/IHM/Supervisão).</li>
+          <li>Desenvolver protótipo didático (este dashboard).</li>
+          <li>Preparar relatório e pitch conforme guia. :contentReference[oaicite:2]{index=2}</li>
+        </ol>
+      </div>
+    </aside>
+
+    <footer>
+      <div style="font-size:13px">Feito para uso didático — instrutor: adaptar exemplos para o ambiente real.</div>
+    </footer>
+  </main>
+
+  <script>
+    /* ====== Dados didáticos de perfis e permissões ====== */
+    const rolePermissions = {
+      operador: {
+        title: "Operador: acesso de operação de rotina",
+        perms: [
+          {k:"Visualizar telas de operação", allowed:true},
+          {k:"Ack de alarmes", allowed:true},
+          {k:"Alterar setpoints críticos", allowed:false},
+          {k:"Editar configurações de rede", allowed:false},
+          {k:"Exportar relatórios", allowed:false}
+        ]
+      },
+      supervisor: {
+        title: "Supervisor: gerenciamento operacional",
+        perms:[
+          {k:"Visualizar telas de operação", allowed:true},
+          {k:"Ack de alarmes", allowed:true},
+          {k:"Alterar setpoints críticos", allowed:true},
+          {k:"Editar usuários de nível inferior", allowed:false},
+          {k:"Exportar relatórios", allowed:true}
+        ]
+      },
+      engenheiro: {
+        title: "Engenheiro: ajuste de processo e manutenção",
+        perms:[
+          {k:"Visualizar telas de operação", allowed:true},
+          {k:"Ack de alarmes", allowed:true},
+          {k:"Alterar setpoints críticos", allowed:true},
+          {k:"Acesso a parametrizações avançadas", allowed:true},
+          {k:"Editar configurações de rede", allowed:false}
+        ]
+      },
+      admin: {
+        title: "Administrador: configurações e auditoria",
+        perms:[
+          {k:"Visualizar telas de operação", allowed:true},
+          {k:"Ack de alarmes", allowed:true},
+          {k:"Alterar setpoints críticos", allowed:true},
+          {k:"Editar configurações de rede", allowed:true},
+          {k:"Gerenciar contas e roles", allowed:true},
+          {k:"Exportar relatórios", allowed:true}
+        ]
+      }
+    };
+
+    const permList = document.getElementById('permList');
+    const roleButtons = document.querySelectorAll('.role-btn');
+
+    function renderPermissions(roleKey){
+      const data = rolePermissions[roleKey];
+      permList.innerHTML = `<h3 style="margin-top:8px">${data.title}</h3>`;
+      data.perms.forEach(p=>{
+        const div = document.createElement('div');
+        div.className = 'perm-item';
+        const left = document.createElement('div');
+        left.textContent = p.k;
+        const right = document.createElement('div');
+        right.textContent = p.allowed ? 'Permitido' : 'Negado';
+        right.className = 'perm-allow';
+        if (!p.allowed){ right.style.color = '#e07a7a'; right.style.fontWeight = 700 }
+        div.append(left,right);
+        permList.appendChild(div);
+      });
+    }
+
+    // Inicial
+    renderPermissions('operador');
+
+    roleButtons.forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        roleButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false') });
+        btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+        const role = btn.dataset.role;
+        renderPermissions(role);
+      });
+    });
+
+    // Smooth scroll for nav anchors (accessible)
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        const id = this.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+
+    // Pequena função para gerar conteúdo de tabela dinamicamente (didático)
+    (function populateTagTable(){
+      const tags = [
+        {tag:'MV_Temp_001', desc:'Temperatura forno 1', type:'Analog/Real', val:'183.2 °C'},
+        {tag:'DI_Start_001', desc:'Start máquina principal', type:'Digital', val:'0'},
+        {tag:'AI_Press_002', desc:'Pressão hidráulica', type:'Analog/Real', val:'6.2 bar'},
+        {tag:'ALM_Level_H', desc:'Alarme nível alto', type:'Evento', val:'Ativo'}
+      ];
+      const tbody = document.getElementById('tagTable');
+      // já há conteúdo inicial; aqui só garantir se vazio
+      if(tbody.children.length === 0){
+        tags.forEach(t=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${t.tag}</td><td>${t.desc}</td><td>${t.type}</td><td>${t.val}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
